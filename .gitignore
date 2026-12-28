@@ -221,3 +221,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Credenciales de GCP: nunca subir al repo
+*-key.json
+service-account*.json
+credentials.json
+application_default_credentials.json

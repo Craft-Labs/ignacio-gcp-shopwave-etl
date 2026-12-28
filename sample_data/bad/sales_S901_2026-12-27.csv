@@ -1,0 +1,21 @@
+transaction_id,store_id,sale_ts,product_id,product_name,category,quantity,payment_method
+S901-20261227-00001,S901,2026-12-27T09:27:25,P004,Botas de cuero,Calzado,2,cash
+S901-20261227-00002,S901,2026-12-27T17:04:51,P005,Auriculares bluetooth,Electronica,2,debit
+S901-20261227-00003,S901,2026-12-27T18:03:31,P007,Lampara de mesa,Hogar,3,credit
+S901-20261227-00004,S901,2026-12-27T12:35:59,P001,Remera basica,Indumentaria,4,credit
+S901-20261227-00005,S901,2026-12-27T10:23:23,P008,Set de toallas,Hogar,5,cash
+S901-20261227-00006,S901,2026-12-27T12:33:06,P005,Auriculares bluetooth,Electronica,1,cash
+S901-20261227-00007,S901,2026-12-27T19:16:34,P005,Auriculares bluetooth,Electronica,4,debit
+S901-20261227-00008,S901,2026-12-27T20:05:51,P003,Zapatillas urbanas,Calzado,2,debit
+S901-20261227-00009,S901,2026-12-27T19:51:09,P001,Remera basica,Indumentaria,2,credit
+S901-20261227-00010,S901,2026-12-27T11:20:58,P003,Zapatillas urbanas,Calzado,1,cash
+S901-20261227-00011,S901,2026-12-27T16:33:54,P001,Remera basica,Indumentaria,2,cash
+S901-20261227-00012,S901,2026-12-27T16:38:35,P001,Remera basica,Indumentaria,1,cash
+S901-20261227-00013,S901,2026-12-27T10:14:11,P006,Cargador USB-C,Electronica,1,credit
+S901-20261227-00014,S901,2026-12-27T10:10:53,P006,Cargador USB-C,Electronica,2,credit
+S901-20261227-00015,S901,2026-12-27T12:37:31,P006,Cargador USB-C,Electronica,4,debit
+S901-20261227-00016,S901,2026-12-27T12:29:25,P003,Zapatillas urbanas,Calzado,4,credit
+S901-20261227-00017,S901,2026-12-27T15:49:51,P004,Botas de cuero,Calzado,4,cash
+S901-20261227-00018,S901,2026-12-27T15:33:39,P007,Lampara de mesa,Hogar,1,debit
+S901-20261227-00019,S901,2026-12-27T15:22:57,P008,Set de toallas,Hogar,5,debit
+S901-20261227-00020,S901,2026-12-27T11:54:08,P008,Set de toallas,Hogar,1,debit

@@ -1,0 +1,10 @@
+file,rows,expected,reason
+good/sales_S001_2026-12-27.csv,200,accepted,
+good/sales_S002_2026-12-27.csv,200,accepted,
+good/sales_S003_2026-12-27.csv,200,accepted,
+bad/sales_S901_2026-12-27.csv,20,rejected,falta la columna unit_price
+bad/sales_S902_2026-12-27.csv,20,rejected,cantidad negativa
+bad/sales_S903_2026-12-27.csv,20,rejected,precio no numerico
+bad/sales_S904_2026-12-27.csv,20,rejected,transaction_id repetido
+bad/sales_S905_2026-12-27.csv,0,rejected,archivo sin filas
+bad/sales_S906_2026-12-27.csv,20,rejected,store_id no coincide con el nombre

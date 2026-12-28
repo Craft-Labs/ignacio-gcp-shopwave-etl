@@ -1,0 +1,21 @@
+transaction_id,store_id,sale_ts,product_id,product_name,category,quantity,unit_price,payment_method
+S906-20261227-00001,S906,2026-12-27T09:08:32,P001,Remera basica,Indumentaria,2,15.00,debit
+S906-20261227-00002,S906,2026-12-27T11:06:03,P008,Set de toallas,Hogar,2,22.00,debit
+S906-20261227-00003,S001,2026-12-27T16:19:57,P006,Cargador USB-C,Electronica,2,18.75,cash
+S906-20261227-00004,S906,2026-12-27T16:41:39,P007,Lampara de mesa,Hogar,5,27.30,cash
+S906-20261227-00005,S906,2026-12-27T19:41:07,P006,Cargador USB-C,Electronica,4,18.75,debit
+S906-20261227-00006,S906,2026-12-27T11:13:54,P001,Remera basica,Indumentaria,3,15.00,credit
+S906-20261227-00007,S906,2026-12-27T12:10:28,P005,Auriculares bluetooth,Electronica,5,39.90,debit
+S906-20261227-00008,S906,2026-12-27T13:48:04,P006,Cargador USB-C,Electronica,5,18.75,cash
+S906-20261227-00009,S906,2026-12-27T15:02:00,P002,Jean recto,Indumentaria,3,48.00,debit
+S906-20261227-00010,S906,2026-12-27T20:59:53,P008,Set de toallas,Hogar,2,22.00,cash
+S906-20261227-00011,S906,2026-12-27T11:18:56,P006,Cargador USB-C,Electronica,5,18.75,credit
+S906-20261227-00012,S906,2026-12-27T14:42:35,P004,Botas de cuero,Calzado,4,120.00,cash
+S906-20261227-00013,S906,2026-12-27T15:36:49,P003,Zapatillas urbanas,Calzado,3,82.50,credit
+S906-20261227-00014,S906,2026-12-27T20:03:43,P005,Auriculares bluetooth,Electronica,2,39.90,debit
+S906-20261227-00015,S906,2026-12-27T13:21:19,P001,Remera basica,Indumentaria,2,15.00,debit
+S906-20261227-00016,S906,2026-12-27T11:20:10,P006,Cargador USB-C,Electronica,1,18.75,credit
+S906-20261227-00017,S906,2026-12-27T13:29:12,P003,Zapatillas urbanas,Calzado,1,82.50,credit
+S906-20261227-00018,S906,2026-12-27T15:38:08,P006,Cargador USB-C,Electronica,5,18.75,debit
+S906-20261227-00019,S906,2026-12-27T14:28:21,P008,Set de toallas,Hogar,3,22.00,credit
+S906-20261227-00020,S906,2026-12-27T20:32:13,P005,Auriculares bluetooth,Electronica,4,39.90,credit

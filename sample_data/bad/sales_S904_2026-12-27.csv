@@ -1,0 +1,21 @@
+transaction_id,store_id,sale_ts,product_id,product_name,category,quantity,unit_price,payment_method
+S904-20261227-00001,S904,2026-12-27T16:42:40,P005,Auriculares bluetooth,Electronica,1,39.90,debit
+S904-20261227-00002,S904,2026-12-27T18:38:55,P004,Botas de cuero,Calzado,1,120.00,credit
+S904-20261227-00003,S904,2026-12-27T11:31:05,P004,Botas de cuero,Calzado,5,120.00,cash
+S904-20261227-00004,S904,2026-12-27T09:04:16,P001,Remera basica,Indumentaria,5,15.00,cash
+S904-20261227-00005,S904,2026-12-27T17:50:52,P006,Cargador USB-C,Electronica,2,18.75,credit
+S904-20261227-00006,S904,2026-12-27T20:58:08,P008,Set de toallas,Hogar,3,22.00,cash
+S904-20261227-00007,S904,2026-12-27T16:51:47,P006,Cargador USB-C,Electronica,4,18.75,cash
+S904-20261227-00008,S904,2026-12-27T13:40:00,P006,Cargador USB-C,Electronica,4,18.75,cash
+S904-20261227-00009,S904,2026-12-27T17:21:32,P006,Cargador USB-C,Electronica,5,18.75,cash
+S904-20261227-00009,S904,2026-12-27T20:32:26,P004,Botas de cuero,Calzado,4,120.00,credit
+S904-20261227-00011,S904,2026-12-27T20:24:17,P005,Auriculares bluetooth,Electronica,4,39.90,cash
+S904-20261227-00012,S904,2026-12-27T19:12:34,P003,Zapatillas urbanas,Calzado,3,82.50,cash
+S904-20261227-00013,S904,2026-12-27T19:49:18,P007,Lampara de mesa,Hogar,3,27.30,cash
+S904-20261227-00014,S904,2026-12-27T18:50:53,P003,Zapatillas urbanas,Calzado,4,82.50,debit
+S904-20261227-00015,S904,2026-12-27T20:53:10,P005,Auriculares bluetooth,Electronica,3,39.90,cash
+S904-20261227-00016,S904,2026-12-27T09:14:18,P008,Set de toallas,Hogar,5,22.00,credit
+S904-20261227-00017,S904,2026-12-27T17:34:59,P004,Botas de cuero,Calzado,1,120.00,credit
+S904-20261227-00018,S904,2026-12-27T16:48:24,P008,Set de toallas,Hogar,3,22.00,cash
+S904-20261227-00019,S904,2026-12-27T18:43:33,P001,Remera basica,Indumentaria,2,15.00,credit
+S904-20261227-00020,S904,2026-12-27T12:22:49,P001,Remera basica,Indumentaria,2,15.00,debit
