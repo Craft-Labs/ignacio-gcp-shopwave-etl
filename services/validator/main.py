@@ -1,7 +1,7 @@
-"""Servicio de Cloud Run: recibe el aviso de un archivo nuevo, lo valida y lo carga en BigQuery.
+"""Cloud Run service: gets the notification of a new file, validates it and loads it into BigQuery.
 
-Pub/Sub puede entregar el mismo aviso más de una vez. Para no duplicar datos, el ID del job de
-carga se arma con el archivo y su versión: BigQuery no acepta dos jobs con el mismo ID.
+Pub/Sub may deliver the same notification more than once. To avoid duplicates, the load job ID is
+built from the file and its version: BigQuery does not accept two jobs with the same ID.
 """
 import hashlib
 import json
@@ -48,16 +48,16 @@ def receive():
     name = attributes.get("objectId", "")
     generation = attributes.get("objectGeneration", "")
 
-    # Se responde 204 para que Pub/Sub no reintente algo que nunca va a servir.
+    # Return 204 so Pub/Sub does not retry something that will never work.
     if (
         attributes.get("eventType") != "OBJECT_FINALIZE"
         or attributes.get("bucketId") != LANDING
         or not name or name.endswith("/") or not generation.isdigit()
     ):
-        log("WARNING", "aviso ignorado", attributes=attributes)
+        log("WARNING", "notification ignored", attributes=attributes)
         return "", 204
 
-    # Una excepción devuelve 500 y Pub/Sub reintenta.
+    # An exception returns 500 and Pub/Sub retries.
     process(name, int(generation))
     return "", 204
 
@@ -67,7 +67,7 @@ def process(name, generation):
     try:
         content = blob.download_as_bytes()
     except NotFound:
-        log("INFO", "el archivo ya se había procesado", file=name, generation=generation)
+        log("INFO", "file was already processed", file=name, generation=generation)
         return
 
     rows, errors = validate(name, content)
@@ -80,12 +80,12 @@ def process(name, generation):
             report, content_type="application/json; charset=utf-8"
         )
         move(blob, REJECTED, target, generation)
-        log("WARNING", "archivo rechazado", file=name, generation=generation, errors=errors)
+        log("WARNING", "file rejected", file=name, generation=generation, errors=errors)
         return
 
     load(name, generation, rows)
     move(blob, PROCESSED, target, generation)
-    log("INFO", "archivo cargado", file=name, generation=generation, rows=len(rows))
+    log("INFO", "file loaded", file=name, generation=generation, rows=len(rows))
 
 
 def load(name, generation, rows):
@@ -104,7 +104,7 @@ def load(name, generation, rows):
     )
     key = hashlib.sha256(f"{LANDING}/{name}#{generation}".encode()).hexdigest()[:32]
 
-    # Si un intento anterior falló, su ID queda usado: se prueba con el siguiente.
+    # If a previous attempt failed, its ID is already taken: try the next one.
     for attempt in range(1, MAX_LOAD_ATTEMPTS + 1):
         job_id = f"store-sales-{key}-{attempt}"
         try:
@@ -113,13 +113,13 @@ def load(name, generation, rows):
             )
         except Conflict:
             job = bq.get_job(job_id, location=LOCATION)
-            job.exception()  # espera a que termine
+            job.exception()  # waits for it to finish
             if job.error_result:
                 continue
             return
         job.result()
         return
-    raise RuntimeError(f"la carga de {name} falló {MAX_LOAD_ATTEMPTS} veces")
+    raise RuntimeError(f"loading {name} failed {MAX_LOAD_ATTEMPTS} times")
 
 
 def move(blob, bucket_name, target, generation):
@@ -128,5 +128,5 @@ def move(blob, bucket_name, target, generation):
         source.copy_blob(blob, gcs.bucket(bucket_name), target, source_generation=generation)
         source.delete_blob(blob.name, if_generation_match=generation)
     except (NotFound, PreconditionFailed):
-        # Otra entrega del mismo aviso ya lo movió, o se subió una versión nueva del archivo.
-        log("INFO", "el original ya no estaba", file=blob.name, generation=generation)
+        # Another delivery already moved it, or a new version of the file was uploaded.
+        log("INFO", "source file was already gone", file=blob.name, generation=generation)

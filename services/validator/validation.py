@@ -1,4 +1,4 @@
-"""Reglas de validación de los CSV de ventas. No depende de GCP."""
+"""Validation rules for the sales CSVs. Does not depend on GCP."""
 import csv
 import io
 import re
@@ -14,7 +14,7 @@ MAX_ERRORS = 50
 
 
 def parse_name(name):
-    """Devuelve (store_id, fecha) o None si el nombre no respeta el formato."""
+    """Returns (store_id, date), or None if the name does not follow the format."""
     match = FILE_NAME.fullmatch(name)
     if not match:
         return None
@@ -25,10 +25,10 @@ def parse_name(name):
 
 
 def validate(name, content):
-    """Devuelve (filas, errores). Con un solo error se rechaza el archivo completo."""
+    """Returns (rows, errors). A single error rejects the whole file."""
     parsed = parse_name(name)
     if parsed is None:
-        return [], ["el nombre no respeta sales_<store_id>_<AAAA-MM-DD>.csv"]
+        return [], ["file name does not follow sales_<store_id>_<YYYY-MM-DD>.csv"]
     store_id, sale_date = parsed
 
     try:
@@ -37,52 +37,52 @@ def validate(name, content):
         header = reader.fieldnames or []
         if sorted(header) != sorted(COLUMNS):
             missing = [c for c in COLUMNS if c not in header]
-            return [], [f"columnas incorrectas; faltan: {missing}; recibidas: {header}"]
+            return [], [f"wrong columns; missing: {missing}; received: {header}"]
         rows = list(reader)
     except UnicodeDecodeError:
-        return [], ["el archivo no está en UTF-8"]
+        return [], ["file is not UTF-8"]
     except csv.Error as exc:
-        return [], [f"CSV mal formado: {exc}"]
+        return [], [f"malformed CSV: {exc}"]
 
     if not rows:
-        return [], ["el archivo no tiene filas"]
+        return [], ["file has no rows"]
 
     errors = []
     seen = set()
     for number, row in enumerate(rows, start=1):
-        errors += [f"fila {number}: {e}" for e in row_errors(row, store_id, sale_date, seen)]
+        errors += [f"row {number}: {e}" for e in row_errors(row, store_id, sale_date, seen)]
         if len(errors) >= MAX_ERRORS:
-            errors = errors[:MAX_ERRORS] + ["hay más errores sin listar"]
+            errors = errors[:MAX_ERRORS] + ["more errors not listed"]
             break
     return ([], errors) if errors else (rows, [])
 
 
 def row_errors(row, store_id, sale_date, seen):
     if None in row or None in row.values():
-        return ["cantidad de columnas incorrecta"]
+        return ["wrong number of columns"]
 
-    errors = [f"{c} vacío" for c in COLUMNS if not row[c].strip()]
+    errors = [f"{c} is empty" for c in COLUMNS if not row[c].strip()]
 
     if row["transaction_id"] in seen:
-        errors.append("transaction_id repetido")
+        errors.append("repeated transaction_id")
     seen.add(row["transaction_id"])
 
     if row["store_id"] != store_id:
-        errors.append("store_id no coincide con el nombre del archivo")
+        errors.append("store_id does not match the file name")
 
     try:
         if datetime.fromisoformat(row["sale_ts"]).date() != sale_date:
-            errors.append("sale_ts no coincide con la fecha del archivo")
+            errors.append("sale_ts does not match the file date")
     except ValueError:
-        errors.append("sale_ts inválido")
+        errors.append("invalid sale_ts")
 
     if not re.fullmatch(r"[0-9]{1,9}", row["quantity"]) or int(row["quantity"]) == 0:
-        errors.append("quantity debe ser un entero mayor que 0")
+        errors.append("quantity must be an integer greater than 0")
 
     try:
         price = Decimal(row["unit_price"])
         if not price.is_finite() or price <= 0:
-            errors.append("unit_price debe ser mayor que 0")
+            errors.append("unit_price must be greater than 0")
     except InvalidOperation:
-        errors.append("unit_price no es un número")
+        errors.append("unit_price is not a number")
     return errors

@@ -1,59 +1,59 @@
-# ShopWave ETL en GCP
+# ShopWave ETL on GCP
 
-ETL batch y en tiempo real para ShopWave, un retailer ficticio con tiendas físicas y venta online.
+Batch and real-time ETL for ShopWave, a fictional retailer with physical stores and online sales.
 
-## Arquitectura propuesta
+## Proposed architecture
 
 ```
-BATCH (tiendas)
-CSV -> bucket landing -> Pub/Sub (aviso de archivo) -> Cloud Run (valida)
-         archivo válido   -> BigQuery raw -> bucket processed
-         archivo inválido -> bucket rejected
+BATCH (stores)
+CSV -> landing bucket -> Pub/Sub (file notification) -> Cloud Run (validates)
+         valid file   -> BigQuery raw -> processed bucket
+         invalid file -> rejected bucket
 
 STREAMING (online)
-Simulador -> Pub/Sub -> Cloud Run (valida) -> BigQuery raw
-                          mensaje inválido -> dead-letter topic
+Simulator -> Pub/Sub -> Cloud Run (validates) -> BigQuery raw
+                          invalid message -> dead-letter topic
 
-DIARIO
-Composer: raw -> staging -> controles de calidad -> curated -> reconciliación
-Looker Studio lee solo curated
+DAILY
+Composer: raw -> staging -> data quality checks -> curated -> reconciliation
+Looker Studio reads from curated only
 ```
 
-## Convenciones
+## Conventions
 
-| Cosa | Valor |
+| Item | Value |
 |---|---|
-| Región | `us-central1` para todo |
+| Region | `us-central1` for everything |
 | Buckets | `<PROJECT_ID>-landing`, `<PROJECT_ID>-processed`, `<PROJECT_ID>-rejected` |
 | Datasets | `raw`, `staging`, `curated` |
-| Archivos | `sales_<store_id>_<AAAA-MM-DD>.csv` |
+| Files | `sales_<store_id>_<YYYY-MM-DD>.csv` |
 
-## Reglas de validación del CSV
+## CSV validation rules
 
-Si falla una regla se rechaza el archivo completo, para que nunca llegue una carga parcial al dashboard.
+If any rule fails, the whole file is rejected, so a partial load never reaches the dashboard.
 
-- El nombre respeta el formato y coincide con `store_id` y la fecha de cada fila.
-- Están exactamente las columnas esperadas, sin campos vacíos, y hay al menos una fila.
-- `transaction_id` no está vacío ni repetido.
-- `quantity` es un entero mayor que 0 y `unit_price` un número mayor que 0.
+- The name follows the format and matches the `store_id` and date of every row.
+- The columns are exactly the expected ones, with no empty fields, and there is at least one row.
+- `transaction_id` is not empty or repeated.
+- `quantity` is an integer greater than 0 and `unit_price` is a number greater than 0.
 
-## Datos de prueba
+## Sample data
 
 ```
 python sample_data/generate_sales.py --date 2026-12-27
 ```
 
-Genera archivos en `sample_data/good/` y `sample_data/bad/`. `manifest.csv` indica cuántas filas
-tiene cada uno y si debería aceptarse: es la base de la reconciliación.
+Creates files in `sample_data/good/` and `sample_data/bad/`. `manifest.csv` lists how many rows
+each file has and whether it should be accepted. It is the baseline for the reconciliation.
 
-## Estado
+## Status
 
-- [ ] 1. Base: buckets, datasets, service accounts, presupuesto
-- [x] 2. Datos de prueba
+- [ ] 1. Foundation: buckets, datasets, service accounts, budget
+- [x] 2. Sample data
 - [ ] 3. Batch
-- [ ] 4. Streaming y dead-letter
-- [ ] 5. Staging, curated y reconciliación
-- [ ] 6. DAG de Composer
-- [ ] 7. Dashboard, evidencia y limpieza
+- [ ] 4. Streaming and dead-letter
+- [ ] 5. Staging, curated and reconciliation
+- [ ] 6. Composer DAG
+- [ ] 7. Dashboard, evidence and cleanup
 
-El paso a paso con capturas está en [docs/bitacora.md](docs/bitacora.md) y los recursos creados se anotan en [docs/recursos.md](docs/recursos.md).
+The step-by-step log with screenshots is in [docs/project-log.md](docs/project-log.md), and the resources we create are listed in [docs/resources.md](docs/resources.md).

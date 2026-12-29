@@ -1,4 +1,4 @@
-"""Genera CSVs de ventas de tiendas: válidos en good/ e inválidos en bad/."""
+"""Generates store sales CSVs: valid ones in good/ and invalid ones in bad/."""
 import argparse
 import csv
 import random
@@ -11,14 +11,14 @@ COLUMNS = [
 ]
 STORES = ["S001", "S002", "S003"]
 PRODUCTS = [
-    ("P001", "Remera basica", "Indumentaria", 15.00),
-    ("P002", "Jean recto", "Indumentaria", 48.00),
-    ("P003", "Zapatillas urbanas", "Calzado", 82.50),
-    ("P004", "Botas de cuero", "Calzado", 120.00),
-    ("P005", "Auriculares bluetooth", "Electronica", 39.90),
-    ("P006", "Cargador USB-C", "Electronica", 18.75),
-    ("P007", "Lampara de mesa", "Hogar", 27.30),
-    ("P008", "Set de toallas", "Hogar", 22.00),
+    ("P001", "Basic T-shirt", "Apparel", 15.00),
+    ("P002", "Straight jeans", "Apparel", 48.00),
+    ("P003", "Urban sneakers", "Footwear", 82.50),
+    ("P004", "Leather boots", "Footwear", 120.00),
+    ("P005", "Bluetooth headphones", "Electronics", 39.90),
+    ("P006", "USB-C charger", "Electronics", 18.75),
+    ("P007", "Table lamp", "Home", 27.30),
+    ("P008", "Towel set", "Home", 22.00),
 ]
 PAYMENTS = ["cash", "credit", "debit"]
 
@@ -53,13 +53,13 @@ def write_csv(path, rows, columns=COLUMNS):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", type=date.fromisoformat, default=date.today() - timedelta(days=1))
-    parser.add_argument("--rows", type=int, default=200, help="filas por archivo válido")
+    parser.add_argument("--rows", type=int, default=200, help="rows per valid file")
     parser.add_argument("--out", type=Path, default=Path(__file__).parent)
     args = parser.parse_args()
     if args.rows < 1:
-        parser.error("--rows debe ser mayor que 0")
+        parser.error("--rows must be greater than 0")
 
-    # La misma fecha produce siempre los mismos datos.
+    # The same date always produces the same data.
     rng = random.Random(args.date.toordinal())
     manifest = []
 
@@ -80,15 +80,15 @@ def main():
             change(rows)
         save("bad", f"sales_{store}_{args.date}.csv", rows, reason, columns)
 
-    bad("S901", "falta la columna unit_price", columns=[c for c in COLUMNS if c != "unit_price"])
-    bad("S902", "cantidad negativa", lambda r: r[4].update(quantity=-3))
-    bad("S903", "precio no numerico", lambda r: r[7].update(unit_price="N/A"))
-    bad("S904", "transaction_id repetido", lambda r: r[9].update(transaction_id=r[8]["transaction_id"]))
-    bad("S905", "archivo sin filas", count=0)
-    bad("S906", "store_id no coincide con el nombre", lambda r: r[2].update(store_id="S001"))
+    bad("S901", "missing unit_price column", columns=[c for c in COLUMNS if c != "unit_price"])
+    bad("S902", "negative quantity", lambda r: r[4].update(quantity=-3))
+    bad("S903", "non-numeric price", lambda r: r[7].update(unit_price="N/A"))
+    bad("S904", "repeated transaction_id", lambda r: r[9].update(transaction_id=r[8]["transaction_id"]))
+    bad("S905", "file with no rows", count=0)
+    bad("S906", "store_id does not match the file name", lambda r: r[2].update(store_id="S001"))
 
     write_csv(args.out / "manifest.csv", manifest, ["file", "rows", "expected", "reason"])
-    print(f"{len(manifest)} archivos generados en {args.out}")
+    print(f"{len(manifest)} files generated in {args.out}")
 
 
 if __name__ == "__main__":

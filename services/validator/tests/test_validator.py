@@ -31,12 +31,12 @@ def test_samples_match_manifest(item):
         assert errors and not rows
 
 
-@pytest.mark.parametrize("name", ["ventas.csv", "sales_S001_2026-13-01.csv", "x/sales_S001_2026-12-27.csv"])
+@pytest.mark.parametrize("name", ["sales.csv", "sales_S001_2026-13-01.csv", "x/sales_S001_2026-12-27.csv"])
 def test_bad_name(name):
     assert validate(name, GOOD.read_bytes())[1]
 
 
-@pytest.mark.parametrize("content", [b"", b"\xff\xfe\x00", GOOD.read_bytes() + b"solo,tres,campos\n"])
+@pytest.mark.parametrize("content", [b"", b"\xff\xfe\x00", GOOD.read_bytes() + b"only,three,fields\n"])
 def test_bad_content(content):
     assert validate(GOOD.name, content)[1]
 
@@ -79,7 +79,7 @@ def test_invalid_file_never_reaches_bigquery(cloud):
 def test_repeated_notice_does_not_load_twice(cloud):
     blob, _ = cloud
     blob.download_as_bytes.return_value = GOOD.read_bytes()
-    main.bq.load_table_from_json.side_effect = Conflict("ya existe")
+    main.bq.load_table_from_json.side_effect = Conflict("already exists")
     main.bq.get_job.return_value.error_result = None
     assert send(GOOD.name).status_code == 204
     assert main.bq.load_table_from_json.call_count == 1
@@ -88,7 +88,7 @@ def test_repeated_notice_does_not_load_twice(cloud):
 def test_failed_load_is_retried_with_new_id(cloud):
     blob, _ = cloud
     blob.download_as_bytes.return_value = GOOD.read_bytes()
-    main.bq.load_table_from_json.side_effect = [Conflict("ya existe"), MagicMock()]
+    main.bq.load_table_from_json.side_effect = [Conflict("already exists"), MagicMock()]
     main.bq.get_job.return_value.error_result = {"reason": "backendError"}
     assert send(GOOD.name).status_code == 204
     ids = [c.kwargs["job_id"] for c in main.bq.load_table_from_json.call_args_list]
@@ -98,16 +98,16 @@ def test_failed_load_is_retried_with_new_id(cloud):
 def test_load_error_keeps_file_and_asks_for_retry(cloud):
     blob, buckets = cloud
     blob.download_as_bytes.return_value = GOOD.read_bytes()
-    main.bq.load_table_from_json.return_value.result.side_effect = RuntimeError("falla")
+    main.bq.load_table_from_json.return_value.result.side_effect = RuntimeError("failure")
     assert send(GOOD.name).status_code == 500
     buckets["landing"].delete_blob.assert_not_called()
 
 
 def test_already_processed_and_ignored_notices(cloud):
     blob, _ = cloud
-    blob.download_as_bytes.side_effect = NotFound("no está")
+    blob.download_as_bytes.side_effect = NotFound("not found")
     assert send(GOOD.name).status_code == 204
-    assert send("carpeta/").status_code == 204
-    assert send(GOOD.name, bucketId="otro").status_code == 204
-    assert main.app.test_client().post("/", data="basura").status_code == 204
+    assert send("folder/").status_code == 204
+    assert send(GOOD.name, bucketId="other").status_code == 204
+    assert main.app.test_client().post("/", data="garbage").status_code == 204
     main.bq.load_table_from_json.assert_not_called()
